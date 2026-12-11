@@ -72,16 +72,12 @@ export default function Dashboard() {
         <StatCard
           title="Chiffre d'affaires"
           value={`${financial.total_revenue.toLocaleString()} ${financial.currency}`}
-          change="+12,5% vs. mois dernier"
-          changeType="positive"
           icon={DollarSign}
           iconBg="bg-success/10"
         />
         <StatCard
           title="Ventes totales"
           value={orderStats.completed.toString()}
-          change="+8,2% vs. mois dernier"
-          changeType="positive"
           icon={TrendingUp}
         />
         <StatCard
@@ -129,7 +125,7 @@ export default function Dashboard() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <RevenueChart revenueData={financial.total_revenue} />
+        <RevenueChart />
         
         <Card className="shadow-md">
           <CardHeader>

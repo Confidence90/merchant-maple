@@ -1,11 +1,8 @@
 // src/services/reviewsApi.ts
-import type { User } from '@/types/users';
+import { API_BASE_URL } from '@/config/api';
+import { getAccessToken } from '@/lib/auth';
 
-const API_BASE_URL = 'http://localhost:8000/api';
-
-const getAuthToken = (): string | null => {
-  return localStorage.getItem('access_token') || sessionStorage.getItem('access_token');
-};
+const getAuthToken = getAccessToken;
 
 // Types pour les réponses API
 export interface ReviewData {

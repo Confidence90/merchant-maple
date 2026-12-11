@@ -5,16 +5,12 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Upload, X, ShieldAlert, Store } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import VendorPermissionGuard from '@/components/VendorPermissionGuard';
 import { useVendorPermission } from '@/hooks/useVendorPermission';
+import { API_BASE_URL } from '@/config/api';
+import { getAccessToken } from '@/lib/auth';
 
 // Schéma de validation
 const formSchema = z.object({
@@ -81,7 +77,7 @@ images: [],
 useEffect(() => {
 const fetchCategories = async () => {
 try {
-const response = await fetch('http://localhost:8000/api/categories');
+const response = await fetch(`${API_BASE_URL}/categories`);
 const data = await response.json();
 const cats = Array.isArray(data) ? data : data.results;
 setCategories(cats || []);
@@ -121,8 +117,8 @@ formData.append(key, String(value));
 }
 });
 
-const token = localStorage.getItem("access_token");
-const response = await fetch("http://localhost:8000/api/listings/listings/", {
+const token = getAccessToken();
+const response = await fetch(`${API_BASE_URL}/listings/listings/`, {
 method: 'POST',
 headers: {
 Authorization: token ? `Bearer ${token}` : '',

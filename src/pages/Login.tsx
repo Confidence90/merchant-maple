@@ -1,25 +1,22 @@
 import { useState, useEffect, useRef, useCallback } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
-import { FaGithub, FaGoogle, FaSpinner, FaArrowRight, FaEye, FaEyeSlash, FaCheck, FaStore } from "react-icons/fa";
+import { FaSpinner, FaEye, FaEyeSlash, FaCheck, FaStore } from "react-icons/fa";
 import { usersApi } from "@/services/usersApi";
-
 
 export default function Login() {
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
   const { toast: uiToast } = useToast();
   const [loading, setLoading] = useState(false);
   const [lastRequestTime, setLastRequestTime] = useState(0);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string | undefined>>({});
   const [rememberMe, setRememberMe] = useState(false);
   const rememberMeRef = useRef(rememberMe);
-  const [isLoading, setIsLoading] = useState(false);
 
   const [loginData, setLoginData] = useState({
     email: "",
@@ -94,19 +91,6 @@ export default function Login() {
     rememberMeRef.current = rememberMe;
   }, [rememberMe]);
 
-  // Gestion de la connexion GitHub
-  const handleLoginWithGithub = () => {
-  try {
-    window.location.assign(usersApi.getGithubRedirectUrl());
-  } catch (e) {
-    uiToast({
-      title: "Erreur",
-      description: "Configuration GitHub manquante",
-      variant: "destructive",
-    });
-  }
-};
-
   // Gestion de la connexion Google
   const handleLoginWithGoogle = useCallback(async (response) => {
   try {
@@ -126,37 +110,6 @@ export default function Login() {
     });
   }
 }, [navigate]);
-
-
-  // Envoi du code GitHub au serveur
- const sendGithubCodeToServer = async () => {
-  const code = searchParams.get("code");
-  if (!code) return;
-
-  try {
-    setIsLoading(true);
-    await usersApi.loginWithGithubCode(code, rememberMeRef.current);
-
-    uiToast({
-      title: "Connexion réussie",
-      description: "Connexion avec GitHub réussie !",
-    });
-
-    navigate("/");
-  } catch {
-    uiToast({
-      title: "Erreur",
-      description: "Échec de la connexion avec GitHub",
-      variant: "destructive",
-    });
-  } finally {
-    setIsLoading(false);
-  }
-};
-
-  useEffect(() => {
-    sendGithubCodeToServer();
-  }, [searchParams]);
 
   // Initialisation Google Sign-In
   useEffect(() => {
@@ -218,7 +171,6 @@ export default function Login() {
     setLoading(false);
   }
 };
-
 
   // Gestion de l'inscription
   const handleSellerChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -529,7 +481,7 @@ const handleSignup = async (e: React.FormEvent) => {
                     <span className="text-sm text-gray-600">Se souvenir de moi</span>
                   </label>
                 </div>
-                <Button type="submit" className="w-full" disabled={loading || isLoading}>
+                <Button type="submit" className="w-full" disabled={loading}>
                   {loading ? (
                     <>
                       <FaSpinner className="animate-spin mr-2" />
@@ -550,16 +502,7 @@ const handleSignup = async (e: React.FormEvent) => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <button
-                  onClick={handleLoginWithGithub}
-                  type="button"
-                  disabled={isLoading}
-                  className="flex items-center justify-center py-2 px-4 border border-gray-300 rounded-lg hover:bg-gray-50 transition disabled:opacity-50"
-                >
-                  <FaGithub className="text-gray-800 mr-2" />
-                  <span className="text-sm font-medium text-gray-700">GitHub</span>
-                </button>
+              <div className="flex justify-center">
                 <div id="signInDiv" className="flex items-center justify-center" />
               </div>
             </TabsContent>

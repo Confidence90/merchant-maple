@@ -5,10 +5,11 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Store, UserCheck, ArrowRight, CheckCircle } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
+import { API_BASE_URL } from '@/config/api';
+import { getAccessToken } from '@/lib/auth';
 
 export default function VendorSetup() {
   const navigate = useNavigate();
@@ -31,8 +32,8 @@ export default function VendorSetup() {
   const createVendorProfile = async () => {
     setLoading(true);
     try {
-      const token = localStorage.getItem('access_token');
-      const response = await fetch('http://localhost:8000/api/users/vendor/create-profile/', {
+      const token = getAccessToken();
+      const response = await fetch(`${API_BASE_URL}/users/vendor/create-profile/`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -69,8 +70,8 @@ export default function VendorSetup() {
   const activateVendorStatus = async () => {
     setLoading(true);
     try {
-      const token = localStorage.getItem('access_token');
-      const response = await fetch('http://localhost:8000/api/users/vendor/activate/', {
+      const token = getAccessToken();
+      const response = await fetch(`${API_BASE_URL}/users/vendor/activate/`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,

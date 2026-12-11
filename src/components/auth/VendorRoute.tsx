@@ -8,7 +8,7 @@ interface VendorRouteProps {
 }
 
 export default function VendorRoute({ children }: VendorRouteProps) {
-  const { isAuthenticated, loading } = useVendorAuth();
+  const { isAuthenticated, loading, redirectTo } = useVendorAuth();
   const location = useLocation();
 
   // Log pour le débogage
@@ -33,12 +33,12 @@ export default function VendorRoute({ children }: VendorRouteProps) {
   }
 
   if (!isAuthenticated) {
-    console.log('🔐 VendorRoute - Non authentifié, redirection vers /login');
+    console.log('🔐 VendorRoute - accès refusé, redirection vers', redirectTo);
     // Rediriger vers la page de login avec l'URL de retour
     return (
       <Navigate 
-        to="/login" 
-        state={{ from: location, intendedRoute: 'vendor' }} 
+        to={redirectTo}
+        state={{ from: location, intendedRoute: 'vendor' }}
         replace 
       />
     );

@@ -1,6 +1,8 @@
 // hooks/useVendorPermission.ts
 import { useState, useEffect } from 'react';
 import { toast } from '@/hooks/use-toast';
+import { API_BASE_URL } from '@/config/api';
+import { getAccessToken } from '@/lib/auth';
 
 interface VendorPermission {
   can_create_listings: boolean;
@@ -21,12 +23,12 @@ export const useVendorPermission = () => {
       setLoading(true);
       setError(null);
       
-      const token = localStorage.getItem('access_token');
+      const token = getAccessToken();
       if (!token) {
         throw new Error('Utilisateur non connecté');
       }
 
-      const response = await fetch('http://localhost:8000/api/users/check-listing-permission/', {
+      const response = await fetch(`${API_BASE_URL}/users/check-listing-permission/`, {
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json',

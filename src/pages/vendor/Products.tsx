@@ -542,7 +542,6 @@ export default function Products() {
   </DialogContent>
 </Dialog>
 
-
       {/* 🔥 DIALOG: Confirmation de suppression */}
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
         <AlertDialogContent>

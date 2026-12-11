@@ -1,8 +1,8 @@
 // src/services/usersApi.ts
 import axios from "axios";
 import type { User, UsersResponse, Stats } from "@/types/users";
-
-const API_BASE_URL = "http://localhost:8000/api";
+import { API_BASE_URL } from '@/config/api';
+import { getAccessToken } from '@/lib/auth';
 
 // --------------------
 // Axios instance
@@ -18,8 +18,7 @@ const api = axios.create({
 // --------------------
 // Token helpers
 // --------------------
-const getAuthToken = (): string | null =>
-  localStorage.getItem("access_token") || sessionStorage.getItem("access_token");
+const getAuthToken = getAccessToken;
 
 const setAuthStorage = (
   data: { access: string; refresh?: string; user: any },
@@ -113,35 +112,6 @@ export const usersApi = {
       id: res.data.id,
       email: res.data.email,
       names: res.data.full_name || `${res.data.first_name} ${res.data.last_name}`,
-    };
-
-    setAuthStorage(
-      {
-        access: res.data.access || res.data.token,
-        refresh: res.data.refresh,
-        user,
-      },
-      rememberMe
-    );
-
-    window.dispatchEvent(new Event("authChange"));
-    return user;
-  },
-
-  // ---------- GITHUB ----------
-  getGithubRedirectUrl() {
-    const githubClientId = import.meta.env.VITE_GITHUB_CLIENT_ID;
-    if (!githubClientId) throw new Error("GitHub Client ID manquant");
-    return `https://github.com/login/oauth/authorize?client_id=${githubClientId}&scope=user:email`;
-  },
-
-  async loginWithGithubCode(code: string, rememberMe = false) {
-    const res = await api.post("/users/github-login/", { code });
-
-    const user = {
-      id: res.data.id,
-      email: res.data.email,
-      names: res.data.full_name,
     };
 
     setAuthStorage(

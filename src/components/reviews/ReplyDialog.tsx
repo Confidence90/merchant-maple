@@ -13,7 +13,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Loader2, MessageSquare } from "lucide-react";
-import { cn } from '@/lib/utils';
 
 interface ReplyDialogProps {
   open: boolean;
@@ -52,7 +51,7 @@ export function ReplyDialog({
     }
   };
 
-  const useTemplate = (template: string) => {
+  const applyTemplate = (template: string) => {
     setReply(template);
   };
 
@@ -78,7 +77,7 @@ export function ReplyDialog({
                   <div
                     key={suggestion.id}
                     className="p-3 border rounded-lg hover:bg-muted/50 cursor-pointer transition-colors"
-                    onClick={() => useTemplate(suggestion.template)}
+                    onClick={() => applyTemplate(suggestion.template)}
                   >
                     <div className="flex items-start justify-between mb-1">
                       <span className="text-sm font-medium">Modèle {suggestion.id}</span>

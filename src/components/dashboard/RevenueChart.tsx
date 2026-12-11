@@ -1,36 +1,39 @@
 // src/components/dashboard/RevenueChart.tsx
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useEffect, useState } from "react";
+import { vendorApi } from "@/services/vendorApi";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 
-interface RevenueChartProps {
-  revenueData: number;
+interface RevenuePoint {
+  date: string;
+  revenue: number;
 }
 
-// Données simulées basées sur le revenue total
-function generateChartData(totalRevenue: number) {
-  const baseData = [
-    { name: "Lun", revenue: totalRevenue * 0.1 },
-    { name: "Mar", revenue: totalRevenue * 0.15 },
-    { name: "Mer", revenue: totalRevenue * 0.12 },
-    { name: "Jeu", revenue: totalRevenue * 0.18 },
-    { name: "Ven", revenue: totalRevenue * 0.22 },
-    { name: "Sam", revenue: totalRevenue * 0.25 },
-    { name: "Dim", revenue: totalRevenue * 0.18 },
-  ];
-  
-  return baseData.map(item => ({
-    ...item,
-    revenue: Math.round(item.revenue)
-  }));
-}
+const DAY_LABELS = ["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"];
 
-export function RevenueChart({ revenueData }: RevenueChartProps) {
-  const data = generateChartData(revenueData);
+/** Revenus des 7 derniers jours, tirés de charts.revenue_trend (/users/vendor/stats/). */
+export function RevenueChart() {
+  const [data, setData] = useState<{ name: string; revenue: number }[]>([]);
+
+  useEffect(() => {
+    vendorApi
+      .getDetailedStats()
+      .then((stats) => {
+        const trend: RevenuePoint[] = stats?.charts?.revenue_trend || [];
+        setData(
+          trend.slice(-7).map((point) => ({
+            name: DAY_LABELS[new Date(point.date).getDay()],
+            revenue: Math.round(Number(point.revenue) || 0),
+          })),
+        );
+      })
+      .catch((err) => console.error("Erreur lors du chargement des revenus:", err));
+  }, []);
 
   return (
     <Card className="shadow-md">
       <CardHeader>
-        <CardTitle className="text-xl">Revenus de la semaine (simulation)</CardTitle>
+        <CardTitle className="text-xl">Revenus des 7 derniers jours</CardTitle>
       </CardHeader>
       <CardContent>
         <ResponsiveContainer width="100%" height={300}>
