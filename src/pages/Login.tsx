@@ -1,14 +1,12 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
-import { FaSpinner, FaEye, FaEyeSlash, FaCheck, FaStore } from "react-icons/fa";
 import { usersApi } from "@/services/usersApi";
 
+import LoginForm from '@/components/auth/login/LoginForm';
+import SignupForm from '@/components/auth/login/SignupForm';
 export default function Login() {
   const navigate = useNavigate();
   const { toast: uiToast } = useToast();
@@ -430,350 +428,31 @@ const handleSignup = async (e: React.FormEvent) => {
               <TabsTrigger value="signup">Inscription</TabsTrigger>
             </TabsList>
 
-            <TabsContent value="login">
-              {fieldErrors.general && (
-                <div className="mb-4 p-3 bg-red-100 text-red-700 rounded text-sm">
-                  {fieldErrors.general}
-                </div>
-              )}
+            <LoginForm
+              fieldErrors={fieldErrors}
+              handleLogin={handleLogin}
+              handleLoginChange={handleLoginChange}
+              loading={loading}
+              loginData={loginData}
+              rememberMe={rememberMe}
+              setRememberMe={setRememberMe}
+            />
 
-              {/*<div className="mb-4 p-2 bg-blue-50 text-blue-700 text-sm rounded text-center">
-                Mode : {rememberMe ? "Session persistante" : "Session temporaire"}
-              </div>*/}
-
-              <form onSubmit={handleLogin} className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="login-email">Email</Label>
-                  <Input
-                    id="login-email"
-                    type="email"
-                    name="email"
-                    placeholder="votre@email.com"
-                    value={loginData.email}
-                    onChange={handleLoginChange}
-                    className={fieldErrors.email ? "border-red-500" : ""}
-                    required
-                  />
-                  {fieldErrors.email && <p className="text-red-500 text-sm">{fieldErrors.email}</p>}
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="login-password">Mot de passe</Label>
-                  <Input
-                    id="login-password"
-                    type="password"
-                    name="password"
-                    placeholder="••••••••"
-                    value={loginData.password}
-                    onChange={handleLoginChange}
-                    className={fieldErrors.password ? "border-red-500" : ""}
-                    required
-                  />
-                  {fieldErrors.password && <p className="text-red-500 text-sm">{fieldErrors.password}</p>}
-                </div>
-                <div className="flex items-center justify-between">
-                  <label className="flex items-center space-x-2">
-                    <input
-                      type="checkbox"
-                      checked={rememberMe}
-                      onChange={() => setRememberMe(!rememberMe)}
-                      className="form-checkbox h-4 w-4 text-purple-600"
-                    />
-                    <span className="text-sm text-gray-600">Se souvenir de moi</span>
-                  </label>
-                </div>
-                <Button type="submit" className="w-full" disabled={loading}>
-                  {loading ? (
-                    <>
-                      <FaSpinner className="animate-spin mr-2" />
-                      Connexion...
-                    </>
-                  ) : (
-                    "Se connecter"
-                  )}
-                </Button>
-              </form>
-
-              <div className="relative my-6">
-                <div className="absolute inset-0 flex items-center">
-                  <div className="w-full border-t border-gray-300"></div>
-                </div>
-                <div className="relative flex justify-center text-sm">
-                  <span className="px-2 bg-white text-gray-500">Ou continuer avec</span>
-                </div>
-              </div>
-
-              <div className="flex justify-center">
-                <div id="signInDiv" className="flex items-center justify-center" />
-              </div>
-            </TabsContent>
-
-            <TabsContent value="signup">
-              {isSellerRegistration && (
-                <div className="mb-4 p-3 bg-blue-50 border border-blue-200 text-blue-700 rounded-lg flex items-center">
-                  <FaStore className="mr-2 text-blue-600" />
-                  <span className="text-sm font-medium">
-                    Inscription vendeur - Vous serez redirigé vers la configuration de votre boutique
-                  </span>
-                </div>
-              )}
-
-              <form onSubmit={handleSignup} className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="firstName">Prénom</Label>
-                    <Input
-                      id="firstName"
-                      name="first_name"
-                      placeholder="Prénom"
-                      value={signupData.first_name}
-                      onChange={handleSignupChange}
-                      onBlur={handleBlur}
-                      className={fieldErrors.first_name ? "border-red-500" : ""}
-                      required
-                    />
-                    {fieldErrors.first_name && <p className="text-red-500 text-sm">{fieldErrors.first_name}</p>}
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="lastName">Nom</Label>
-                    <Input
-                      id="lastName"
-                      name="last_name"
-                      placeholder="Nom"
-                      value={signupData.last_name}
-                      onChange={handleSignupChange}
-                      onBlur={handleBlur}
-                      className={fieldErrors.last_name ? "border-red-500" : ""}
-                      required
-                    />
-                    {fieldErrors.last_name && <p className="text-red-500 text-sm">{fieldErrors.last_name}</p>}
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="signup-email">Email</Label>
-                  <Input
-                    id="signup-email"
-                    type="email"
-                    name="email"
-                    placeholder="votre@email.com"
-                    value={signupData.email}
-                    onChange={handleSignupChange}
-                    onBlur={handleBlur}
-                    className={fieldErrors.email ? "border-red-500" : ""}
-                    required
-                  />
-                  {fieldErrors.email && <p className="text-red-500 text-sm">{fieldErrors.email}</p>}
-                </div>
-
-                <div className="grid grid-cols-3 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="country_code">Indicatif</Label>
-                    <select
-                      id="country_code"
-                      name="country_code"
-                      value={signupData.country_code}
-                      onChange={handleSignupChange}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-200"
-                    >
-                      <option value="+223">Mali (+223)</option>
-                      <option value="+221">Sénégal (+221)</option>
-                      <option value="+226">Burkina Faso (+226)</option>
-                      <option value="+225">Côte d'Ivoire (+225)</option>
-                    </select>
-                  </div>
-                  <div className="col-span-2 space-y-2">
-                    <Label htmlFor="phone">Téléphone</Label>
-                    <Input
-                      id="phone"
-                      type="tel"
-                      name="phone"
-                      placeholder="77777777"
-                      value={signupData.phone}
-                      onChange={handleSignupChange}
-                      onBlur={handleBlur}
-                      className={fieldErrors.phone ? "border-red-500" : ""}
-                      required
-                    />
-                    {fieldErrors.phone && <p className="text-red-500 text-sm">{fieldErrors.phone}</p>}
-                  </div>
-                </div>
-                <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="location">Localisation (Ville)</Label>
-                  <select
-                    id="location"
-                    name="location"
-                    value={signupData.location}
-                    onChange={handleSignupChange}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-200"
-                    required
-                  >
-                    <option value="">Sélectionnez une ville</option>
-                    {CITY_CHOICES.map((city) => (
-                      <option key={city} value={city}>
-                        {city}
-                      </option>
-                    ))}
-                  </select>
-                  {fieldErrors.location && <p className="text-red-500 text-sm">{fieldErrors.location}</p>}
-                </div>
-                <div className="space-y-2">
-                    <Label htmlFor="shop_name">Nom de la boutique</Label>
-                    <Input
-                      id="shop_name"
-                      name="shop_name"
-                      placeholder="Nom de la boutique"
-                      value={signupData.shop_name}
-                      onChange={handleSignupChange}
-                      onBlur={handleBlur}
-                      className={fieldErrors.shop_name ? "border-red-500" : ""}
-                      required
-                    />
-                    {fieldErrors.shop_name && <p className="text-red-500 text-sm">{fieldErrors.shop_name}</p>}
-                  </div>
-                    </div>
-                <div className="space-y-2">
-                  <Label htmlFor="signup-password">Mot de passe</Label>
-                  <div className="relative">
-                    <Input
-                      id="signup-password"
-                      type={showPassword.password ? "text" : "password"}
-                      name="password"
-                      placeholder="••••••••"
-                      value={signupData.password}
-                      onChange={handleSignupChange}
-                      onBlur={handleBlur}
-                      className={fieldErrors.password ? "border-red-500" : ""}
-                      required
-                    />
-                    <button
-                      type="button"
-                      className="absolute right-3 top-3 text-gray-500 hover:text-gray-700 transition"
-                      onClick={() => togglePasswordVisibility("password")}
-                    >
-                      {showPassword.password ? <FaEyeSlash /> : <FaEye />}
-                    </button>
-                  </div>
-                  {fieldErrors.password && <p className="text-red-500 text-sm">{fieldErrors.password}</p>}
-                  
-                  {signupData.password && (
-                    <div className="mt-2">
-                      <div className="flex mb-1">
-                        <div className="w-full bg-gray-200 rounded-full h-2">
-                          <div 
-                            className={`h-full rounded-full transition-all duration-300 ${passwordStrength.color}`} 
-                            style={{ width: passwordStrength.width }}
-                          ></div>
-                        </div>
-                      </div>
-                      <div className="text-xs text-gray-500 grid grid-cols-2 gap-1">
-                        <span className="inline-flex items-center">
-                          {passwordStrength.requirements.length ? (
-                            <FaCheck className="text-green-500 mr-1 text-xs" />
-                          ) : (
-                            <span className="w-2 h-2 rounded-full bg-gray-300 mr-1"></span>
-                          )}
-                          8+ caractères
-                        </span>
-                        <span className="inline-flex items-center">
-                          {passwordStrength.requirements.number ? (
-                            <FaCheck className="text-green-500 mr-1 text-xs" />
-                          ) : (
-                            <span className="w-2 h-2 rounded-full bg-gray-300 mr-1"></span>
-                          )}
-                          Chiffre
-                        </span>
-                        <span className="inline-flex items-center">
-                          {passwordStrength.requirements.special ? (
-                            <FaCheck className="text-green-500 mr-1 text-xs" />
-                          ) : (
-                            <span className="w-2 h-2 rounded-full bg-gray-300 mr-1"></span>
-                          )}
-                          Caractère spécial
-                        </span>
-                        <span className="inline-flex items-center">
-                          {passwordStrength.requirements.uppercase ? (
-                            <FaCheck className="text-green-500 mr-1 text-xs" />
-                          ) : (
-                            <span className="w-2 h-2 rounded-full bg-gray-300 mr-1"></span>
-                          )}
-                          Majuscule
-                        </span>
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="confirm-password">Confirmer le mot de passe</Label>
-                  <div className="relative">
-                    <Input
-                      id="confirm-password"
-                      type={showPassword.password2 ? "text" : "password"}
-                      name="password2"
-                      placeholder="••••••••"
-                      value={signupData.password2}
-                      onChange={handleSignupChange}
-                      onBlur={handleBlur}
-                      className={
-                        fieldErrors.password2 
-                          ? "border-red-500" 
-                          : signupData.password2 && signupData.password === signupData.password2 
-                            ? "border-green-500" 
-                            : ""
-                      }
-                      required
-                    />
-                    <button
-                      type="button"
-                      className="absolute right-10 top-3 text-gray-500 hover:text-gray-700 transition"
-                      onClick={() => togglePasswordVisibility("password2")}
-                    >
-                      {showPassword.password2 ? <FaEyeSlash /> : <FaEye />}
-                    </button>
-                    <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
-                      {signupData.password2 && signupData.password === signupData.password2 && !fieldErrors.password2 && (
-                        <FaCheck className="text-green-500" />
-                      )}
-                    </div>
-                  </div>
-                  {fieldErrors.password2 && <p className="text-red-500 text-sm">{fieldErrors.password2}</p>}
-                </div>
-
-                <div className="space-y-3">
-                  <div className="flex items-start">
-                    <div className="flex items-center h-5">
-                      <input
-                        type="checkbox"
-                        id="terms"
-                        required
-                        checked={termsAccepted}
-                        onChange={(e) => setTermsAccepted(e.target.checked)}
-                        className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
-                      />
-                    </div>
-                    <div className="ml-3 text-sm">
-                      <label htmlFor="terms" className="text-gray-700">
-                        J'accepte les conditions générales et la politique de confidentialité
-                      </label>
-                    </div>
-                  </div>
-
-                  
-                </div>
-
-                <Button type="submit" className="w-full" disabled={loading}>
-                  {loading ? (
-                    <>
-                      <FaSpinner className="animate-spin mr-2" />
-                      Création du compte...
-                    </>
-                  ) : (
-                    "Créer mon compte"
-                  )}
-                </Button>
-              </form>
-            </TabsContent>
+            <SignupForm
+              CITY_CHOICES={CITY_CHOICES}
+              fieldErrors={fieldErrors}
+              handleBlur={handleBlur}
+              handleSignup={handleSignup}
+              handleSignupChange={handleSignupChange}
+              isSellerRegistration={isSellerRegistration}
+              loading={loading}
+              passwordStrength={passwordStrength}
+              setTermsAccepted={setTermsAccepted}
+              showPassword={showPassword}
+              signupData={signupData}
+              termsAccepted={termsAccepted}
+              togglePasswordVisibility={togglePasswordVisibility}
+            />
           </Tabs>
         </CardContent>
       </Card>
