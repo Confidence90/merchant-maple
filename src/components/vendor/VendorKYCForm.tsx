@@ -7,6 +7,19 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { vendorApi } from "@/services/vendorApi";
+import { extractApiErrors } from "@/lib/apiErrors";
+
+/** Noms des champs du backend → libellés du formulaire. */
+const FIELD_LABELS: Record<string, string> = {
+  id_type: "Type de document",
+  id_number: "Numéro du document",
+  id_front_image: "Face avant",
+  id_back_image: "Face arrière",
+  selfie_with_id: "Selfie avec document",
+  proof_of_address: "Justificatif de domicile",
+  business_registration: "Enregistrement de l’entreprise",
+  account_type: "Type de compte",
+};
 
 type AccountType = "individual" | "company";
 
@@ -18,6 +31,7 @@ interface VendorKYCFormProps {
 export default function VendorKYCForm({ accountType = "individual", onSuccess }: VendorKYCFormProps) {
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   const [idType, setIdType] = useState<"carte-identite" | "passeport" | "permis-conduire">("carte-identite");
   const [idNumber, setIdNumber] = useState("");
@@ -53,6 +67,7 @@ export default function VendorKYCForm({ accountType = "individual", onSuccess }:
     if (!validate()) return;
 
     setLoading(true);
+    setFieldErrors({});
     try {
       await vendorApi.submitKYC({
         id_type: idType,
@@ -70,10 +85,12 @@ export default function VendorKYCForm({ accountType = "individual", onSuccess }:
       });
 
       onSuccess?.();
-    } catch (err: any) {
+    } catch (err) {
+      const { message, fields } = extractApiErrors(err, FIELD_LABELS, "Échec de l’envoi du KYC");
+      setFieldErrors(fields);
       toast({
-        title: "Erreur",
-        description: err.response?.data?.error || "Échec de l’envoi du KYC",
+        title: "Documents refusés",
+        description: <span className="whitespace-pre-line">{message}</span>,
         variant: "destructive",
       });
     } finally {
@@ -89,7 +106,7 @@ export default function VendorKYCForm({ accountType = "individual", onSuccess }:
       <CardContent className="space-y-6">
         <div className="space-y-2">
           <Label>Type de document</Label>
-          <Select value={idType} onValueChange={(v) => setIdType(v as any)}>
+          <Select value={idType} onValueChange={(v) => setIdType(v as typeof idType)}>
             <SelectTrigger>
               <SelectValue />
             </SelectTrigger>
@@ -104,17 +121,19 @@ export default function VendorKYCForm({ accountType = "individual", onSuccess }:
         <div className="space-y-2">
           <Label>Numéro du document</Label>
           <Input value={idNumber} onChange={(e) => setIdNumber(e.target.value)} />
+          <FieldError message={fieldErrors.id_number} />
         </div>
 
-        <FileInput label="Document – Face avant *" onChange={setIdFront} />
-        <FileInput label="Document – Face arrière (optionnel)" onChange={setIdBack} />
-        <FileInput label="Selfie avec document *" onChange={setSelfie} />
-        <FileInput label="Justificatif de domicile (optionnel)" onChange={setProofAddress} />
+        <FileInput label="Document – Face avant *" onChange={setIdFront} error={fieldErrors.id_front_image} />
+        <FileInput label="Document – Face arrière (optionnel)" onChange={setIdBack} error={fieldErrors.id_back_image} />
+        <FileInput label="Selfie avec document *" onChange={setSelfie} error={fieldErrors.selfie_with_id} />
+        <FileInput label="Justificatif de domicile (optionnel)" onChange={setProofAddress} error={fieldErrors.proof_of_address} />
 
         {accountType === "company" && (
           <FileInput
             label="Document d’enregistrement de l’entreprise *"
             onChange={setBusinessRegistration}
+            error={fieldErrors.business_registration}
           />
         )}
 
@@ -127,7 +146,11 @@ export default function VendorKYCForm({ accountType = "individual", onSuccess }:
   );
 }
 
-function FileInput({ label, onChange }: { label: string; onChange: (file: File | null) => void }) {
+function FieldError({ message }: { message?: string }) {
+  return message ? <p className="text-sm text-destructive">{message}</p> : null;
+}
+
+function FileInput({ label, onChange, error }: { label: string; onChange: (file: File | null) => void; error?: string }) {
   return (
     <div className="space-y-2">
       <Label>{label}</Label>
@@ -135,7 +158,10 @@ function FileInput({ label, onChange }: { label: string; onChange: (file: File |
         type="file"
         accept="image/*,.pdf"
         onChange={(e) => onChange(e.target.files?.[0] || null)}
+        aria-invalid={!!error}
+        className={error ? "border-destructive" : undefined}
       />
+      <FieldError message={error} />
     </div>
   );
 }
