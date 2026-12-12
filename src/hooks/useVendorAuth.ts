@@ -17,6 +17,9 @@ export interface VendorStatus {
   verification_status: 'pending' | 'verified' | 'rejected' | null;
   vendor_status: 'pending' | 'approved' | 'rejected' | 'suspended' | null;
   kyc_score: number;
+  kyc_submitted?: boolean;
+  shop_name?: string | null;
+  account_type?: 'individual' | 'company' | null;
 }
 
 export interface VendorAccess {
@@ -42,7 +45,8 @@ export const vendorAccess = (status: VendorStatus): VendorAccess => {
     case 'rejected':
       return { allowed: false, redirectTo: '/vendor-setup', message: 'Votre demande de vendeur a été rejetée.' };
     default:
-      return { allowed: false, redirectTo: '/vendor-setup?status=pending', message: 'Votre demande de vendeur est en cours de validation.' };
+      // En attente : la page /vendor-setup explique la situation, inutile d'afficher une erreur.
+      return { allowed: false, redirectTo: '/vendor-setup?status=pending' };
   }
 };
 
