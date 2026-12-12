@@ -33,6 +33,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 const statusColors = {
   pending: "bg-warning/10 text-warning border-warning/20",
+  confirmed: "bg-primary/10 text-primary border-primary/20",
   ready_to_ship: "bg-primary/10 text-primary border-primary/20",
   shipped: "bg-info/10 text-info border-info/20",
   delivered: "bg-success/10 text-success border-success/20",
@@ -43,6 +44,7 @@ const statusColors = {
 
 const statusLabels = {
   pending: "En attente",
+  confirmed: "Confirmée",
   ready_to_ship: "Prêt à expédier",
   shipped: "Expédié",
   delivered: "Livré",
@@ -50,6 +52,16 @@ const statusLabels = {
   failed: "Échouée",
   returned: "Retourné",
 };
+
+// Changements de statut acceptés par le backend pour un vendeur
+// (la livraison est confirmée par l'acheteur).
+const sellerTransitions: Record<string, string[]> = {
+  pending: ["confirmed", "cancelled"],
+  confirmed: ["ready_to_ship", "shipped", "cancelled"],
+  ready_to_ship: ["shipped", "cancelled"],
+};
+
+const statusOptions = (status: string) => [status, ...(sellerTransitions[status] || [])];
 
 export default function Orders() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -122,7 +134,7 @@ export default function Orders() {
     } catch (err) {
       toast({
         title: "❌ Erreur",
-        description: "Impossible de modifier le statut.",
+        description: err instanceof Error ? err.message : "Impossible de modifier le statut.",
         variant: "destructive",
       });
     }
@@ -333,6 +345,7 @@ export default function Orders() {
         {/* Sélecteur de statut */}
         <Select
           value={order.status}
+          disabled={!sellerTransitions[order.status]}
           onValueChange={(newStatus) => 
             handleStatusChange(order.order_id, newStatus)
           }
@@ -341,9 +354,9 @@ export default function Orders() {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {Object.entries(statusLabels).map(([value, label]) => (
+            {statusOptions(order.status).map((value) => (
               <SelectItem key={value} value={value}>
-                {label}
+                {statusLabels[value as keyof typeof statusLabels] || value}
               </SelectItem>
             ))}
           </SelectContent>

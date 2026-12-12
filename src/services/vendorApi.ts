@@ -1,7 +1,8 @@
 // src/services/vendorApi.ts
 import axios from 'axios';
-import { VendorProfile, VendorStatus, VendorKYCData } from "@/types/vendor";
-const API_BASE_URL = 'http://localhost:8000/api';
+import { VendorProfile, VendorStatus } from "@/types/vendor";
+import { API_BASE_URL } from '@/config/api';
+import { getAccessToken } from '@/lib/auth';
 
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -11,7 +12,7 @@ const api = axios.create({
 // Intercepteur pour ajouter le token JWT
 api.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem('access_token');
+    const token = getAccessToken();
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
@@ -278,8 +279,6 @@ submitKYC: (data: {
   });
 },
 
-
-
   // Récupérer les statistiques rapides
   async getQuickStats(): Promise<VendorStats> {
     const response = await api.get('/users/vendor/quick-stats/');
@@ -297,7 +296,6 @@ submitKYC: (data: {
     const response = await api.get('/commandes/seller-orders/'); 
     return response.data;
   },
-
 
   // Récupérer les produits
   async getVendorProducts(): Promise<ProductsResponse> {
@@ -357,7 +355,7 @@ submitKYC: (data: {
 
   // Mettre à jour le statut d'une commande
   async updateOrderStatus(orderId: number, status: string): Promise<VendorOrder> {
-    const response = await api.patch(`/commandes/${orderId}/`, { status });
+    const response = await api.patch(`/commandes/vendor/orders/${orderId}/update-status/`, { status });
     return response.data;
   },
 

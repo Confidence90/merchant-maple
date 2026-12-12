@@ -1,5 +1,6 @@
 // src/hooks/useAuth.ts
 import { useState, useEffect } from 'react';
+import { getAccessToken } from '@/lib/auth';
 
 export interface User {
   id: number;
@@ -20,7 +21,7 @@ export function useAuth() {
   const checkAuth = () => {
     try {
       const userData = localStorage.getItem('user') || sessionStorage.getItem('user');
-      const token = localStorage.getItem('access_token') || sessionStorage.getItem('access_token');
+      const token = getAccessToken();
       
       if (userData && token) {
         const parsedUser = JSON.parse(userData);

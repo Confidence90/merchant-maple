@@ -1,3 +1,4 @@
+import axios from 'axios';
 // src/hooks/useVendorOrders.ts
 import { useState, useEffect } from 'react';
 import { vendorApi } from '@/services/vendorApi';
@@ -140,18 +141,21 @@ export function useVendorOrders() {
   };
 
   const updateOrderStatus = async (orderId: number, newStatus: string) => {
+    const previous = orders.find(order => order.order_id === orderId)?.status;
+    // Mise à jour locale immédiate, annulée si le serveur refuse
+    setOrders(prev => prev.map(order =>
+      order.order_id === orderId ? { ...order, status: newStatus } : order
+    ));
     try {
-      // Mettre à jour localement d'abord
-      setOrders(prev => prev.map(order => 
-        order.order_id === orderId ? { ...order, status: newStatus } : order
-      ));
-      
-      // Envoyer la mise à jour au serveur
       await vendorApi.updateOrderStatus(orderId, newStatus);
       return true;
     } catch (err) {
       console.error('Error updating order status:', err);
-      throw new Error('Erreur lors de la mise à jour du statut');
+      setOrders(prev => prev.map(order =>
+        order.order_id === orderId ? { ...order, status: previous ?? order.status } : order
+      ));
+      const message = axios.isAxiosError(err) ? err.response?.data?.error : undefined;
+      throw new Error(message || 'Erreur lors de la mise à jour du statut');
     }
   };
 

@@ -1,13 +1,9 @@
 // src/services/notificationsApi.ts - VERSION CORRIGÉE
 import type { Notification } from '../types/notification';
+import { API_BASE_URL } from '@/config/api';
+import { getAccessToken } from '@/lib/auth';
 
-const API_BASE_URL = 'http://localhost:8000/api';
-
-const getAuthToken = (): string | null => {
-  return localStorage.getItem('access_token') || 
-         localStorage.getItem('admin_access_token') ||
-         sessionStorage.getItem('access_token');
-};
+const getAuthToken = getAccessToken;
 
 export interface NotificationStats {
   total_sent?: number;
@@ -222,7 +218,7 @@ export const notificationsApi = {
         throw new Error('Utilisateur non authentifié');
       }
 
-      const url = `${API_BASE_URL}/users/mark-all-notifications-read/`;
+      const url = `${API_BASE_URL}/users/notifications/mark-all-read/`;
       
       console.log('🔄 Marking all as read:', url);
       

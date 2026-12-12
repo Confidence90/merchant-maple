@@ -1,5 +1,6 @@
 // src/contexts/AuthContext.tsx
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { getAccessToken } from '@/lib/auth';
 
 export interface User {
   id: number;
@@ -32,7 +33,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   useEffect(() => {
     // Vérifier si l'utilisateur est déjà connecté au chargement
-    const token = localStorage.getItem('access_token');
+    const token = getAccessToken();
     const userData = localStorage.getItem('user_data');
     
     if (token && userData) {

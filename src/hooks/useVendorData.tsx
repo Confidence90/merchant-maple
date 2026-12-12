@@ -1,6 +1,6 @@
 // src/hooks/useVendorData.ts
 import { useState, useEffect } from 'react';
-import { vendorApi, VendorStats, VendorOrder, OrdersResponse } from '@/services/vendorApi';
+import { vendorApi, VendorStats, VendorOrder } from '@/services/vendorApi';
 
 export function useVendorData() {
   const [stats, setStats] = useState<VendorStats | null>(null);

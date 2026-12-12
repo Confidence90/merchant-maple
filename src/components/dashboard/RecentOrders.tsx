@@ -25,6 +25,16 @@ const statusLabels = {
   "cancelled": "Annulée",
 };
 
+// /commandes/seller-orders/ renvoie les articles (avec l'annonce) et le total, pas de champs « résumé ».
+const customerName = (order: VendorOrder) =>
+  [order.buyer?.first_name, order.buyer?.last_name].filter(Boolean).join(" ") || "Client";
+
+const productNames = (order: VendorOrder) =>
+  (order.items || []).map((item) => item.listing?.title).filter(Boolean).join(", ") || "Produit";
+
+const formatAmount = (value: number | string | undefined) =>
+  `${Number(value || 0).toLocaleString("fr-FR")} XOF`;
+
 export function RecentOrders({ orders }: RecentOrdersProps) {
   // CORRECTION: Vérifier que orders est bien un tableau
   if (!Array.isArray(orders)) {
@@ -77,11 +87,11 @@ export function RecentOrders({ orders }: RecentOrdersProps) {
                     {statusLabels[order.status as keyof typeof statusLabels] || order.status}
                   </Badge>
                 </div>
-                <p className="text-sm text-muted-foreground">{order.customer_name || "Client"}</p>
-                <p className="text-sm text-foreground">{order.product_name || "Produit"}</p>
+                <p className="text-sm text-muted-foreground">{customerName(order)}</p>
+                <p className="text-sm text-foreground">{productNames(order)}</p>
               </div>
               <div className="flex items-center gap-4">
-                <p className="text-lg font-bold text-foreground">{order.amount || "0 XOF"}</p>
+                <p className="text-lg font-bold text-foreground">{formatAmount(order.total_price)}</p>
                 <Button variant="ghost" size="icon">
                   <ExternalLink className="h-4 w-4" />
                 </Button>

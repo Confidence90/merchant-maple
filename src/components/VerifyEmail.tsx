@@ -2,6 +2,7 @@ import React, { useState, useEffect, FormEvent } from 'react';
 import axios from 'axios';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
+import { API_BASE_URL } from '@/config/api';
 
 interface SellerData {
   first_name?: string;
@@ -78,7 +79,7 @@ const VerifyEmail: React.FC = () => {
     
     try {
       const response = await axios.post<VerifyEmailResponse>(
-        'http://localhost:8000/api/users/verify-otp/',
+        `${API_BASE_URL}/users/verify-otp/`,
         { email, otp },
         { headers: { 'Content-Type': 'application/json' } }
       );

@@ -1,19 +1,9 @@
 // src/pages/vendor/Products.tsx
 import { useState } from "react";
-import { Plus, Search, Edit, Trash2, Eye, Download, Upload } from "lucide-react";
+import { Plus, Trash2, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { useNavigate } from "react-router-dom"; 
 import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -24,19 +14,15 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import { ProductStats } from "@/components/vendor/ProductStats";
 import { useVendorProducts } from "@/hooks/useVendorProducts";
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
 import { VendorProduct } from "@/services/vendorApi";
 
+import ProductsTableCard from '@/components/vendor/products/ProductsTableCard';
+import ProductDetailsDialog from '@/components/vendor/products/ProductDetailsDialog';
+import EditProductDialog from '@/components/vendor/products/EditProductDialog';
 const statusColors = {
   active: "bg-success/10 text-success border-success/20",
   out_of_stock: "bg-destructive/10 text-destructive border-destructive/20",
@@ -253,295 +239,40 @@ export default function Products() {
 
       <ProductStats products={products} />
 
-      <Card className="shadow-md">
-        <CardContent className="p-6">
-          <div className="flex items-center gap-4 mb-6">
-            <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                placeholder="Rechercher un produit par titre, description ou catégorie..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10"
-              />
-            </div>
-          </div>
-
-          {filteredProducts.length === 0 ? (
-            <div className="text-center py-12">
-              <Upload className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-              <h3 className="text-lg font-semibold text-foreground mb-2">
-                {products.length === 0 ? "Aucun produit" : "Aucun résultat"}
-              </h3>
-              <p className="text-muted-foreground mb-4">
-                {products.length === 0 
-                  ? "Commencez par ajouter votre premier produit à votre catalogue."
-                  : "Aucun produit ne correspond à votre recherche."
-                }
-              </p>
-              {products.length === 0 && (
-                <Button className="gap-2" onClick={handleAddProduct}>
-                  <Plus className="h-4 w-4" />
-                  Ajouter votre premier produit
-                </Button>
-              )}
-            </div>
-          ) : (
-            <div className="rounded-lg border">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Produit</TableHead>
-                    <TableHead>Catégorie</TableHead>
-                    <TableHead>Prix</TableHead>
-                    <TableHead>Stock</TableHead>
-                    <TableHead>Ventes</TableHead>
-                    <TableHead>Condition</TableHead>
-                    <TableHead>Statut</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {filteredProducts.map((product) => (
-                    <TableRow key={product.id} className="hover:bg-muted/50">
-                      <TableCell>
-                        <div className="flex items-center gap-3">
-                          {product.images && product.images.length > 0 ? (
-                            <img
-                              src={product.images[0].image}
-                              alt={product.title}
-                              className="h-10 w-10 rounded-lg object-cover"
-                            />
-                          ) : (
-                            <div className="h-10 w-10 rounded-lg bg-muted flex items-center justify-center">
-                              <span className="text-xs text-muted-foreground">No img</span>
-                            </div>
-                          )}
-                          <div>
-                            <p className="font-medium text-foreground">{product.title}</p>
-                            <p className="text-xs text-muted-foreground line-clamp-1">
-                              {product.description}
-                            </p>
-                          </div>
-                        </div>
-                      </TableCell>
-                      <TableCell>{product.category_name}</TableCell>
-                      <TableCell className="font-semibold">
-                        {product.price.toLocaleString()} XOF
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex flex-col">
-                          <span className={product.is_out_of_stock ? "text-destructive font-medium" : ""}>
-                            {product.available_quantity} dispo.
-                          </span>
-                          <span className="text-xs text-muted-foreground">
-                            {product.quantity} au total
-                          </span>
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <span className="font-medium">{product.quantity_sold}</span>
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant="outline">
-                          {conditionLabels[product.condition as keyof typeof conditionLabels] || product.condition}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>
-                        <Badge 
-                          variant="outline" 
-                          className={statusColors[product.status as keyof typeof statusColors] || "bg-muted text-muted-foreground border-border"}
-                        >
-                          {statusLabels[product.status as keyof typeof statusLabels] || product.status}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <div className="flex items-center justify-end gap-2">
-                          {/* 🔥 BOUTON VOIR */}
-                          <Button 
-                            variant="ghost" 
-                            size="icon"
-                            onClick={() => handleViewClick(product)}
-                            title="Voir les détails"
-                          >
-                            <Eye className="h-4 w-4" />
-                          </Button>
-                          
-                          {/* 🔥 BOUTON MODIFIER */}
-                          <Button 
-                            variant="ghost" 
-                            size="icon"
-                            onClick={() => handleEditClick(product)}
-                            title="Modifier le produit"
-                          >
-                            <Edit className="h-4 w-4" />
-                          </Button>
-                          
-                          {/* 🔥 BOUTON SUPPRIMER */}
-                          <Button 
-                            variant="ghost" 
-                            size="icon" 
-                            className="text-destructive hover:text-destructive hover:bg-destructive/10"
-                            onClick={() => handleDeleteClick(product)}
-                            title="Supprimer le produit"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-          )}
-        </CardContent>
-      </Card>
+      <ProductsTableCard
+        conditionLabels={conditionLabels}
+        filteredProducts={filteredProducts}
+        handleAddProduct={handleAddProduct}
+        handleDeleteClick={handleDeleteClick}
+        handleEditClick={handleEditClick}
+        handleViewClick={handleViewClick}
+        products={products}
+        searchQuery={searchQuery}
+        setSearchQuery={setSearchQuery}
+        statusColors={statusColors}
+        statusLabels={statusLabels}
+      />
 
       {/* 🔥 DIALOG: Voir les détails d'un produit */}
-      <Dialog open={viewDialogOpen} onOpenChange={setViewDialogOpen}>
-        <DialogContent className="max-w-2xl">
-          <DialogHeader>
-            <DialogTitle>Détails du produit</DialogTitle>
-            <DialogDescription>
-              Informations complètes sur votre produit
-            </DialogDescription>
-          </DialogHeader>
-          {selectedProduct && (
-            <div className="space-y-4">
-              <div className="flex gap-4">
-                {selectedProduct.images && selectedProduct.images.length > 0 ? (
-                  <img
-                    src={selectedProduct.images[0].image}
-                    alt={selectedProduct.title}
-                    className="h-32 w-32 rounded-lg object-cover"
-                  />
-                ) : (
-                  <div className="h-32 w-32 rounded-lg bg-muted flex items-center justify-center">
-                    <span className="text-sm text-muted-foreground">Aucune image</span>
-                  </div>
-                )}
-                <div className="flex-1">
-                  <h3 className="text-xl font-bold">{selectedProduct.title}</h3>
-                  <p className="text-muted-foreground">{selectedProduct.description}</p>
-                </div>
-              </div>
-              
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <p className="text-sm text-muted-foreground">Catégorie</p>
-                  <p className="font-medium">{selectedProduct.category_name}</p>
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">Prix</p>
-                  <p className="font-medium">{selectedProduct.price.toLocaleString()} XOF</p>
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">Stock disponible</p>
-                  <p className="font-medium">{selectedProduct.available_quantity}</p>
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">Ventes</p>
-                  <p className="font-medium">{selectedProduct.quantity_sold}</p>
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">Condition</p>
-                  <Badge variant="outline">
-                    {conditionLabels[selectedProduct.condition as keyof typeof conditionLabels]}
-                  </Badge>
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">Statut</p>
-                  <Badge 
-                    variant="outline" 
-                    className={statusColors[selectedProduct.status as keyof typeof statusColors]}
-                  >
-                    {statusLabels[selectedProduct.status as keyof typeof statusLabels]}
-                  </Badge>
-                </div>
-              </div>
-              
-              <div className="flex justify-end gap-2 pt-4">
-                <Button 
-                  variant="outline" 
-                  onClick={() => setViewDialogOpen(false)}
-                >
-                  Fermer
-                </Button>
-                <Button 
-                  onClick={() => {
-                    setViewDialogOpen(false);
-                    handleEditClick(selectedProduct);
-                  }}
-                >
-                  Modifier le produit
-                </Button>
-              </div>
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
+      <ProductDetailsDialog
+        conditionLabels={conditionLabels}
+        handleEditClick={handleEditClick}
+        selectedProduct={selectedProduct}
+        setViewDialogOpen={setViewDialogOpen}
+        statusColors={statusColors}
+        statusLabels={statusLabels}
+        viewDialogOpen={viewDialogOpen}
+      />
 
       {/* 🔥 DIALOG: Modifier un produit (version basique) */}
       {/* 🔥 DIALOG: Modifier un produit */}
-<Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
-  <DialogContent className="max-w-2xl">
-    <DialogHeader>
-      <DialogTitle>Modifier le produit</DialogTitle>
-      <DialogDescription>
-        Modifiez les informations de votre produit
-      </DialogDescription>
-    </DialogHeader>
-
-    {selectedProduct && (
-      <form
-        className="space-y-4"
-        onSubmit={async (e) => {
-          e.preventDefault();
-          try {
-            await updateProduct(selectedProduct.id, {
-              title: (e.target as any).title.value,
-              description: (e.target as any).description.value,
-              price: parseFloat((e.target as any).price.value),
-              available_quantity: parseInt((e.target as any).available_quantity.value),
-            });
-            toast({ title: "✅ Produit mis à jour", description: `"${selectedProduct.title}" a été modifié.` });
-            setEditDialogOpen(false);
-          } catch (err) {
-            toast({ title: "❌ Erreur", description: "Impossible de modifier le produit.", variant: "destructive" });
-          }
-        }}
-      >
-        <div>
-          <label className="block text-sm font-medium text-muted-foreground">Titre</label>
-          <Input name="title" defaultValue={selectedProduct.title} required />
-        </div>
-
-        <div>
-          <label className="block text-sm font-medium text-muted-foreground">Description</label>
-          <Input name="description" defaultValue={selectedProduct.description} required />
-        </div>
-
-        <div className="grid grid-cols-2 gap-4">
-          <div>
-            <label className="block text-sm font-medium text-muted-foreground">Prix (XOF)</label>
-            <Input name="price" type="number" defaultValue={selectedProduct.price} required />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-muted-foreground">Stock disponible</label>
-            <Input name="available_quantity" type="number" defaultValue={selectedProduct.available_quantity} required />
-          </div>
-        </div>
-
-        <div className="flex justify-end gap-2 pt-4">
-          <Button variant="outline" onClick={() => setEditDialogOpen(false)}>Annuler</Button>
-          <Button type="submit">Enregistrer les modifications</Button>
-        </div>
-      </form>
-    )}
-  </DialogContent>
-</Dialog>
-
+<EditProductDialog
+  editDialogOpen={editDialogOpen}
+  selectedProduct={selectedProduct}
+  setEditDialogOpen={setEditDialogOpen}
+  toast={toast}
+  updateProduct={updateProduct}
+/>
 
       {/* 🔥 DIALOG: Confirmation de suppression */}
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>

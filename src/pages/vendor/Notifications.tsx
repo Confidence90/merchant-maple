@@ -1,11 +1,9 @@
 // src/pages/vendor/Notifications.tsx - VERSION AMÉLIORÉE
 import { useState, useEffect } from "react";
-import { Bell, Send, Users, CheckCircle, Clock, Loader2, AlertTriangle, Package, Eye, EyeOff } from "lucide-react";
+import { Bell, Send, Loader2, AlertTriangle, Package, Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Textarea } from "@/components/ui/textarea";
-import { Input } from "@/components/ui/input";
 import {
   Table,
   TableBody,
@@ -14,16 +12,9 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import StatCardV2 from "../../components/dashboard/StatCardV2";
-import { notificationsApi, type CreateNotificationData } from "../../services/notificationsApi";
+import { notificationsApi } from "../../services/notificationsApi";
 import { toast } from "@/hooks/use-toast";
 
 // Interface pour les données de notification vendeur
