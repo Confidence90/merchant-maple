@@ -59,6 +59,21 @@ export interface Message {
   is_read: boolean;
 }
 
+export interface SentMessage {
+  id: number;
+  content: string;
+  created_at: string;
+  sender: Message['sender'];
+  discussion_id: number;
+}
+
+export interface CurrentUser {
+  id: number;
+  full_name: string;
+  email: string;
+  is_seller: boolean;
+}
+
 export interface SendMessageData {
   discussion_id?: number;
   recipient_id?: number;
@@ -75,28 +90,6 @@ export interface User {
   is_seller: boolean;
 }
 
-export const getCurrentUser = (): User | null => {
-  try {
-    const userData = localStorage.getItem('user');
-    if (!userData) return null;
-
-    const parsed = JSON.parse(userData);
-    
-    const normalizedUser: User = {
-      id: parsed.id ?? parsed.user_id ?? 1,
-      email: parsed.email || '',
-      username: parsed.username || parsed.full_name || parsed.email?.split('@')[0] || 'user',
-      is_staff: Boolean(parsed.is_staff),
-      is_superuser: Boolean(parsed.is_superuser),
-      is_seller: Boolean(parsed.is_seller)
-    };
-
-    return normalizedUser;
-  } catch (error) {
-    console.error('Erreur getCurrentUser:', error);
-    return null;
-  }
-};
 
 export const discussionService = {
   async getDiscussions(): Promise<{ results: Discussion[] }> {
@@ -109,18 +102,21 @@ export const discussionService = {
     return response.data;
   },
 
-  async sendMessage(data: SendMessageData): Promise<any> {
-    const response = await api.post('/discussion/send-message/', data);
+  async sendMessage(data: SendMessageData): Promise<SentMessage> {
+    const response = await api.post<SentMessage>('/discussion/send-message/', data);
     return response.data;
   },
 
-  async createDiscussion(data: {
-    recipient_id: number;
-    title?: string;
-    content: string;
-    discussion_type?: string;
-  }): Promise<any> {
-    const response = await api.post('/discussion/admin/discussions/', data);
+  /** Écrire au support : sans destinataire, le backend choisit l'administrateur du support. */
+  async contactSupport(content: string, title?: string): Promise<SentMessage> {
+    const response = await api.post<SentMessage>('/discussion/send-message/', { content, title });
     return response.data;
   },
+
+  /** Utilisateur connecté, lu sur le serveur. */
+  async getMe(): Promise<CurrentUser> {
+    const response = await api.get<CurrentUser>('/users/profile/');
+    return response.data;
+  },
+
 };

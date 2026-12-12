@@ -1,21 +1,46 @@
+import { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { ArrowUpRight, ArrowDownRight, Clock, CheckCircle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { ArrowUpRight, ArrowDownRight, Clock, CheckCircle, XCircle, Info } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { extractApiErrors } from "@/lib/apiErrors";
+import { formatDate, formatFCFA } from "@/lib/format";
+import { vendorPagesApi, type WalletResponse, type WalletStage } from "@/services/vendorPagesApi";
 
-const transactions = [
-  { id: 1, type: "credit", amount: "+850,00 €", description: "Vente - Commande #CMD-1230", date: "15 Jan 2025", status: "Complété" },
-  { id: 2, type: "debit", amount: "-42,50 €", description: "Commission plateforme", date: "15 Jan 2025", status: "Complété" },
-  { id: 3, type: "debit", amount: "-1000,00 €", description: "Retrait vers compte bancaire", date: "14 Jan 2025", status: "En cours" },
-  { id: 4, type: "credit", amount: "+129,99 €", description: "Vente - Commande #CMD-1225", date: "14 Jan 2025", status: "Complété" },
-];
+const stageStyle: Record<WalletStage, { className: string; icon: typeof Clock }> = {
+  paid_out: { className: "bg-success/10 text-success border-success/20", icon: CheckCircle },
+  on_hold: { className: "bg-warning/10 text-warning border-warning/20", icon: Clock },
+  pending: { className: "bg-muted text-muted-foreground border-border", icon: Clock },
+  refunded: { className: "bg-destructive/10 text-destructive border-destructive/20", icon: XCircle },
+  failed: { className: "bg-destructive/10 text-destructive border-destructive/20", icon: XCircle },
+};
 
 export default function Wallet() {
+  const [page, setPage] = useState(1);
+  const [data, setData] = useState<WalletResponse | null>(null);
+  const [loading, setLoading] = useState(true);
+  const { toast } = useToast();
+
+  useEffect(() => {
+    setLoading(true);
+    vendorPagesApi
+      .getWallet(page)
+      .then(setData)
+      .catch((err) =>
+        toast({ title: "Portefeuille indisponible", description: extractApiErrors(err).message, variant: "destructive" }),
+      )
+      .finally(() => setLoading(false));
+  }, [page, toast]);
+
+  const summary = data?.summary;
+
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
       <div>
         <h1 className="text-3xl font-bold text-foreground mb-2">Portefeuille</h1>
-        <p className="text-muted-foreground">Gérez vos paiements et retraits</p>
+        <p className="text-muted-foreground">Vos gains, versements et commissions</p>
       </div>
 
       <div className="grid gap-6 md:grid-cols-2">
@@ -23,16 +48,18 @@ export default function Wallet() {
           <CardContent className="p-6">
             <div className="flex items-start justify-between mb-4">
               <div>
-                <p className="text-sm text-muted-foreground mb-1">Solde disponible</p>
-                <p className="text-4xl font-bold text-success">3 245,50 €</p>
+                <p className="text-sm text-muted-foreground mb-1">Déjà versé</p>
+                {loading ? <Skeleton className="h-10 w-48" /> : (
+                  <p className="text-4xl font-bold text-success">{formatFCFA(summary?.available_balance)}</p>
+                )}
               </div>
               <div className="p-3 rounded-xl bg-success/10">
                 <ArrowUpRight className="h-6 w-6 text-success" />
               </div>
             </div>
-            <Button className="w-full bg-success hover:bg-success/90 text-success-foreground">
-              Effectuer un retrait
-            </Button>
+            <p className="text-sm text-muted-foreground">
+              Total net gagné : <span className="font-semibold text-foreground">{formatFCFA(summary?.total_earnings)}</span>
+            </p>
           </CardContent>
         </Card>
 
@@ -40,15 +67,17 @@ export default function Wallet() {
           <CardContent className="p-6">
             <div className="flex items-start justify-between mb-4">
               <div>
-                <p className="text-sm text-muted-foreground mb-1">Montant en attente</p>
-                <p className="text-4xl font-bold text-warning">892,00 €</p>
+                <p className="text-sm text-muted-foreground mb-1">En séquestre</p>
+                {loading ? <Skeleton className="h-10 w-48" /> : (
+                  <p className="text-4xl font-bold text-warning">{formatFCFA(summary?.pending_payouts)}</p>
+                )}
               </div>
               <div className="p-3 rounded-xl bg-warning/10">
                 <Clock className="h-6 w-6 text-warning" />
               </div>
             </div>
             <p className="text-sm text-muted-foreground">
-              Disponible après validation des commandes (3-5 jours)
+              Payé par l'acheteur, versé après confirmation de la livraison.
             </p>
           </CardContent>
         </Card>
@@ -56,55 +85,70 @@ export default function Wallet() {
 
       <Card className="shadow-md">
         <CardHeader>
-          <CardTitle className="text-xl">Historique des transactions</CardTitle>
+          <CardTitle className="text-xl">Historique des paiements</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="space-y-3">
-            {transactions.map((transaction) => (
-              <div
-                key={transaction.id}
-                className="flex items-center justify-between p-4 rounded-lg bg-muted/30 hover:bg-muted/50 transition-colors"
-              >
-                <div className="flex items-center gap-3">
-                  <div className={`p-2 rounded-lg ${
-                    transaction.type === "credit" ? "bg-success/10" : "bg-destructive/10"
-                  }`}>
-                    {transaction.type === "credit" ? (
-                      <ArrowUpRight className="h-5 w-5 text-success" />
-                    ) : (
-                      <ArrowDownRight className="h-5 w-5 text-destructive" />
-                    )}
-                  </div>
-                  <div>
-                    <p className="font-medium text-foreground">{transaction.description}</p>
-                    <p className="text-sm text-muted-foreground">{transaction.date}</p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-4">
-                  <p className={`text-lg font-bold ${
-                    transaction.type === "credit" ? "text-success" : "text-destructive"
-                  }`}>
-                    {transaction.amount}
-                  </p>
-                  <Badge
-                    variant="outline"
-                    className={
-                      transaction.status === "Complété"
-                        ? "bg-success/10 text-success border-success/20"
-                        : "bg-warning/10 text-warning border-warning/20"
-                    }
+          {loading ? (
+            <div className="space-y-3">
+              {Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-16 w-full" />)}
+            </div>
+          ) : data?.results.length ? (
+            <div className="space-y-3">
+              {data.results.map((t) => {
+                const style = stageStyle[t.stage];
+                const Icon = style.icon;
+                const isLoss = t.stage === "refunded" || t.stage === "failed";
+                return (
+                  <div
+                    key={t.id}
+                    className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between p-4 rounded-lg bg-muted/30 hover:bg-muted/50 transition-colors"
                   >
-                    {transaction.status === "Complété" ? (
-                      <CheckCircle className="h-3 w-3 mr-1" />
-                    ) : (
-                      <Clock className="h-3 w-3 mr-1" />
-                    )}
-                    {transaction.status}
-                  </Badge>
-                </div>
+                    <div className="flex items-center gap-3">
+                      <div className={`p-2 rounded-lg ${isLoss ? "bg-destructive/10" : "bg-success/10"}`}>
+                        {isLoss ? <ArrowDownRight className="h-5 w-5 text-destructive" /> : <ArrowUpRight className="h-5 w-5 text-success" />}
+                      </div>
+                      <div>
+                        <p className="font-medium text-foreground">
+                          {t.listing}{t.quantity > 1 ? ` × ${t.quantity}` : ""}
+                        </p>
+                        <p className="text-sm text-muted-foreground">
+                          {t.order_number ? `Commande ${t.order_number} · ` : ""}{formatDate(t.created_at)}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-4">
+                      <div className="text-right">
+                        <p className={`text-lg font-bold ${isLoss ? "text-destructive line-through" : "text-success"}`}>
+                          {formatFCFA(t.net_amount)}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          {formatFCFA(t.amount)} − {formatFCFA(t.commission)} de commission
+                        </p>
+                      </div>
+                      <Badge variant="outline" className={style.className}>
+                        <Icon className="h-3 w-3 mr-1" />
+                        {t.stage_label}
+                      </Badge>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <p className="text-center text-muted-foreground py-8">Aucun paiement pour l'instant.</p>
+          )}
+
+          {data && data.total_pages > 1 && (
+            <div className="flex items-center justify-between pt-4">
+              <p className="text-sm text-muted-foreground">
+                Page {data.page} sur {data.total_pages} · {data.count} paiement(s)
+              </p>
+              <div className="flex gap-2">
+                <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>Précédent</Button>
+                <Button variant="outline" size="sm" disabled={page >= data.total_pages} onClick={() => setPage(page + 1)}>Suivant</Button>
               </div>
-            ))}
-          </div>
+            </div>
+          )}
         </CardContent>
       </Card>
 
@@ -116,12 +160,16 @@ export default function Wallet() {
           <CardContent>
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-sm text-muted-foreground">Total prélevé ce mois</span>
-                <span className="font-semibold text-destructive">-127,50 €</span>
+                <span className="text-sm text-muted-foreground">Prélevé ce mois</span>
+                <span className="font-semibold text-destructive">−{formatFCFA(summary?.commission_this_month)}</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-muted-foreground">Prélevé au total</span>
+                <span className="font-semibold text-destructive">−{formatFCFA(summary?.commission_paid)}</span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-sm text-muted-foreground">Taux de commission</span>
-                <span className="font-semibold">5%</span>
+                <span className="font-semibold">{summary?.commission_rate ?? 5} %</span>
               </div>
             </div>
           </CardContent>
@@ -129,17 +177,15 @@ export default function Wallet() {
 
         <Card className="shadow-md">
           <CardHeader>
-            <CardTitle className="text-xl">Compte bancaire</CardTitle>
+            <CardTitle className="text-xl">Versements</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="space-y-3">
-              <div>
-                <p className="text-sm text-muted-foreground mb-1">IBAN</p>
-                <p className="font-mono text-sm">FR76 **** **** **** **45</p>
-              </div>
-              <Button variant="outline" className="w-full">
-                Modifier le compte
-              </Button>
+            <div className="flex gap-3 text-sm text-muted-foreground">
+              <Info className="h-5 w-5 shrink-0 text-primary" />
+              <p>
+                E-Sugu vous verse automatiquement le montant net de chaque vente une fois la livraison confirmée.
+                Pour modifier le compte de versement, contactez le support depuis la page Messages.
+              </p>
             </div>
           </CardContent>
         </Card>
