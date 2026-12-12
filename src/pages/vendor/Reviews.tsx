@@ -115,7 +115,7 @@ export default function Reviews() {
       <div className="flex justify-between items-start">
         <div>
           <h1 className="text-3xl font-bold text-foreground mb-2">Avis clients</h1>
-          <p className="text-muted-foreground">Consultez et répondez aux avis sur vos produits</p>
+          <p className="text-muted-foreground">Consultez et répondez aux avis sur vos produits et votre boutique</p>
         </div>
         <div className="flex gap-2">
           <Button 

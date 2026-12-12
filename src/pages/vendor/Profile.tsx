@@ -12,6 +12,20 @@ import CompanyTab from '@/components/vendor/profile/CompanyTab';
 import ShippingTab from '@/components/vendor/profile/ShippingTab';
 import PoliciesTab from '@/components/vendor/profile/PoliciesTab';
 import AdditionalInfoTab from '@/components/vendor/profile/AdditionalInfoTab';
+import { extractApiErrors } from "@/lib/apiErrors";
+
+/** Libellés des champs du profil pour les messages d'erreur du backend. */
+const PROFILE_FIELD_LABELS: Record<string, string> = {
+  shop_name: "Nom de la boutique",
+  contact_name: "Nom du contact",
+  contact_email: "E-mail",
+  contact_phone: "Téléphone",
+  customer_service_email: "E-mail du service client",
+  customer_service_phone: "Téléphone du service client",
+  company_name: "Nom de l'entreprise",
+  tax_id: "Numéro fiscal",
+  shipping_zone: "Zone d'expédition",
+};
 // Valeurs par défaut pour éviter les champs undefined
 const defaultProfileData: VendorProfileData = {
   shop_name: "",
@@ -68,11 +82,6 @@ export default function Profile() {
     
     loadVendorData();
   }, []);
-// Dans le composant Profile, après useEffect
-console.log("🔍 DEBUG - Vendor Status:", vendorStatus);
-console.log("🔍 DEBUG - Profile Data:", profileData);
-console.log("🔍 DEBUG - requires_kyc:", vendorStatus?.requires_kyc);
-console.log("🔍 DEBUG - verification_status:", profileData?.verification_status);
   const loadVendorData = async () => {
     setLoading(true);
     try {
@@ -100,11 +109,10 @@ console.log("🔍 DEBUG - verification_status:", profileData?.verification_statu
         ...profile
       });
 
-    } catch (error: any) {
-      console.error("Erreur chargement données:", error);
+    } catch (error) {
       toast({
         title: "Erreur",
-        description: "Impossible de charger les données du profil",
+        description: extractApiErrors(error, {}, "Impossible de charger les données du profil").message,
         variant: "destructive",
       });
     } finally {
@@ -157,11 +165,10 @@ console.log("🔍 DEBUG - verification_status:", profileData?.verification_statu
         description: "Votre avatar a été changé avec succès",
       });
       setAvatarFile(null); // Réinitialiser après upload réussi
-    } catch (error: any) {
-      console.error("Erreur upload avatar:", error);
+    } catch (error) {
       toast({
         title: "Erreur",
-        description: error.response?.data?.error || "Impossible de mettre à jour l'avatar",
+        description: extractApiErrors(error, {}, "Impossible de mettre à jour l'avatar").message,
         variant: "destructive",
       });
     }
@@ -210,27 +217,11 @@ const handleSave = async () => {
       });
     }
 
-  } catch (error: any) {
-    console.error('Erreur sauvegarde:', error);
-    
-    let errorMessage = "Une erreur s'est produite lors de la sauvegarde";
-    
-    if (error.response?.data) {
-      // Gestion spécifique des erreurs du backend
-      if (error.response.data.error) {
-        errorMessage = error.response.data.error;
-      } else if (error.response.data.message) {
-        errorMessage = error.response.data.message;
-      } else if (typeof error.response.data === 'object') {
-        // Erreurs de validation Django
-        const fieldErrors = Object.values(error.response.data).flat();
-        errorMessage = fieldErrors.join(', ');
-      }
-    }
-    
+  } catch (error) {
+    const { message } = extractApiErrors(error, PROFILE_FIELD_LABELS, "Une erreur s'est produite lors de la sauvegarde");
     toast({
-      title: "Erreur",
-      description: errorMessage,
+      title: "Profil non enregistré",
+      description: <span className="whitespace-pre-line">{message}</span>,
       variant: "destructive",
     });
   } finally {
@@ -248,10 +239,10 @@ const handleSave = async () => {
         title: "Félicitations !",
         description: "Vous êtes maintenant vendeur sur E-Sugu",
       });
-    } catch (error: any) {
+    } catch (error) {
       toast({
         title: "Erreur",
-        description: error.response?.data?.error || "Impossible d'activer le statut vendeur",
+        description: extractApiErrors(error, {}, "Impossible d'activer le statut vendeur").message,
         variant: "destructive",
       });
     }
@@ -284,7 +275,6 @@ const handleSave = async () => {
         loadVendorData={loadVendorData}
         profileData={profileData}
         setVendorStatus={setVendorStatus}
-        toast={toast}
         vendorStatus={vendorStatus}
       />
 

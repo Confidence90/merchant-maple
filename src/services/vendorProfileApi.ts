@@ -93,6 +93,11 @@ export interface VendorStatus {
   vendor_profile_completed: boolean;
   requires_kyc: boolean;
   role: string;
+  verification_status?: 'pending' | 'verified' | 'rejected' | null;
+  vendor_status?: 'pending' | 'approved' | 'rejected' | 'suspended' | null;
+  kyc_submitted?: boolean;
+  kyc_score?: number;
+  shop_name?: string | null;
 }
 
 export const vendorProfileApi = {
